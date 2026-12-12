@@ -1,0 +1,131 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  project: string;
+  poster: string;
+}
+
+const { id, label, project, poster } = Astro.props;
+---
+
+<figure class="film">
+  <project-film>
+    <button type="button" aria-label={`Play ${project} ${label.toLowerCase()}`}
+      data-title={`${project} · ${label}`} data-video={id}>
+      <img src={poster} alt="" width="960" height="540" fetchpriority="high" />
+      <span aria-hidden="true">
+        <svg width="28" height="30" viewBox="0 0 28 30">
+          <path d="M4 4Q4 1 7 2.6L25 13.3Q28 15 25 16.7L7 27.4Q4 29 4 26Z" fill="currentColor" />
+        </svg>
+      </span>
+    </button>
+  </project-film>
+  <figcaption>
+    <a class="demo-link" tabindex="0" href={`https://www.youtube.com/watch?v=${id}`}
+      target="_blank" rel="noopener noreferrer"
+      aria-label={`Watch ${project} ${label.toLowerCase()} on YouTube`}>
+      {label} <span aria-hidden="true">↗</span>
+    </a>
+  </figcaption>
+</figure>
+
+<script>
+  // Custom elements reconnect on page changes, including Astro client navigation.
+  class ProjectFilm extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      if (!button) return;
+      button.onclick = () => {
+        const player = document.createElement('iframe');
+        player.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1&playsinline=1`;
+        player.title = button.dataset.title ?? 'Project demo';
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+        this.replaceChildren(player);
+        player.focus({ preventScroll: true });
+      };
+    }
+  }
+  if (!customElements.get('project-film')) customElements.define('project-film', ProjectFilm);
+</script>
+
+<style>
+  .film {
+    margin: 0;
+    min-width: 0;
+    text-align: center;
+  }
+  project-film {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(14px, 1.2vw, 20px);
+    overflow: hidden;
+    background-color: #c8ddfb;
+    box-shadow: 0 5px 18px rgb(38 63 110 / 8%);
+  }
+  project-film:focus-within {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+  button, project-film :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+  }
+  button {
+    position: relative;
+    cursor: pointer;
+    background: transparent;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  button span {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    width: clamp(52px, 5.6vw, 80px);
+    height: clamp(52px, 5.6vw, 80px);
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 92%);
+    background: linear-gradient(160deg, rgb(205 243 255 / 60%), rgb(19 64 113 / 42%));
+    box-shadow: 0 3px 9px rgb(17 38 67 / 28%), inset 0 0 10px #effbff8c;
+    backdrop-filter: blur(9px);
+    transition: transform 180ms ease-out;
+  }
+  button svg {
+    width: 41%;
+    height: auto;
+    filter: drop-shadow(0 1px 3px #1022384d);
+  }
+  button:is(:hover, :focus-visible) span { transform: scale(1.08); }
+  figcaption {
+    margin-top: .55rem;
+    font-size: .95rem;
+    font-weight: 550;
+  }
+  .demo-link {
+    color: var(--ink);
+    text-decoration: none;
+    padding: .5rem;
+  }
+  .demo-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button span { transition: none; }
+    button:is(:hover, :focus-visible) span { transform: none; }
+  }
+</style>

@@ -1,0 +1,339 @@
+---
+import { projects } from "../data/projects";
+const base = import.meta.env.BASE_URL;
+---
+
+<section id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">Selected Projects</h2>
+  <div class="scene">
+    <div class="water" aria-hidden="true" data-sea data-state="fallback">
+      <img src={base + "icons/sea.svg"} width="700" height="120" alt="" />
+    </div>
+    <div class="islands">
+      {projects.map(({ slug, name }, index) => (
+        <a class="project-link" href={base + "projects/" + slug + "/"} data-project={slug} tabindex="0">
+          <span class="ripple" aria-hidden="true" />
+          <span class="project-art" aria-hidden="true">
+            <span class="float" style={`animation-delay: -${index * 1.4}s`}>
+              <img src={base + "icons/" + slug + ".svg"} width="160" height="160" alt=""
+                draggable="false" style={`view-transition-name: icon-${slug}`} />
+              {slug === "schoolbreakout" && <span class="clock-hand" />}
+            </span>
+          </span>
+          <span class="project-label">
+            {name}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 13.5 13.25 2.75m-9 0h9v9" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Keep ordinary links and the static sea in place before (or without) WebGL.
+  function mountSea() {
+    const surface = document.querySelector<HTMLElement>("[data-sea]");
+    if (!surface) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const controller = new AbortController();
+    const { signal } = controller;
+    let sea: ReturnType<typeof import("../scripts/sea").createSea> | undefined;
+    let nearby = false;
+    let visible = false;
+    let requested = false;
+
+    async function update() {
+      if (signal.aborted) return;
+      if (!requested && nearby && !motion.matches) {
+        requested = true;
+        try {
+          const { createSea } = await import("../scripts/sea");
+          if (signal.aborted) return;
+          sea = createSea(surface!);
+        } catch {
+          // Missing WebGL support or unavailable module. The SVG is already visible.
+        }
+      }
+      sea?.setActive(visible && !document.hidden && !motion.matches);
+    }
+
+    const preload = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        nearby = true;
+        preload.disconnect();
+        update();
+      }
+    }, { rootMargin: "280px" });
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    preload.observe(surface);
+    visibility.observe(surface);
+    document.addEventListener("visibilitychange", update, { signal });
+    motion.addEventListener("change", update, { signal });
+    document.addEventListener("astro:before-swap", () => {
+      controller.abort();
+      preload.disconnect();
+      visibility.disconnect();
+      sea?.dispose();
+    }, { once: true });
+  }
+
+  document.addEventListener("astro:page-load", mountSea);
+</script>
+
+<style>
+  #projects {
+    scroll-margin-top: 7rem;
+    text-align: center;
+    color: #111c42;
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85em;
+    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.027em;
+    margin: 0 0 clamp(2rem, 3.25vw, 3rem);
+  }
+
+  h2::before, h2::after {
+    content: "";
+    width: clamp(1.45rem, 5vw, 4rem);
+    height: 1px;
+    background: #9fbafa;
+  }
+
+  .scene {
+    width: min(94vw, clamp(38rem, 56vw, 49rem));
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    isolation: isolate;
+    container-type: inline-size;
+  }
+
+  .water {
+    position: absolute;
+    inset: 12.45cqw 0 auto;
+    aspect-ratio: 700 / 120;
+    filter: drop-shadow(0 0.95cqw 0.65cqw rgb(65 160 230 / 23%));
+    pointer-events: none;
+  }
+
+  .water img, .water :global(canvas) {
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .water[data-state="running"] img,
+  .water:not([data-state="running"]) :global(canvas) {
+    opacity: 0;
+  }
+
+  .islands {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: 5.8%;
+  }
+
+  .project-link {
+    --ease: cubic-bezier(.25, 1.5, .45, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    outline-offset: 4px;
+    border-radius: 2rem;
+    user-select: none;
+  }
+
+  .project-link::before {
+    content: "";
+    position: absolute;
+    top: 18.8cqw;
+    width: 20cqw;
+    height: 3.7cqw;
+    background: radial-gradient(ellipse closest-side, #38679a70, transparent);
+    pointer-events: none;
+  }
+
+  .ripple, .ripple::after {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 1px solid rgb(255 255 255 / 95%);
+    box-shadow: inset 0 1px 2px #419fdc66, 0 1px 1px #3990d844;
+  }
+
+  .ripple {
+    top: 18cqw;
+    width: 23cqw;
+    height: 4.7cqw;
+    opacity: 0;
+    transform: scale(.6);
+    transition: opacity 160ms, transform 570ms ease-out;
+  }
+
+  .ripple::after {
+    content: "";
+    inset: 19% 12%;
+  }
+
+  .project-art {
+    display: block;
+    position: relative;
+    width: 22.86cqw;
+    transform-origin: center 89%;
+    transition: transform 380ms var(--ease);
+  }
+
+  .float, .float img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .float {
+    position: relative;
+    animation: float 4.8s ease-in-out infinite;
+  }
+
+  .float img {
+    filter: drop-shadow(0 0.32cqw 0.15cqw rgb(58 85 164 / 15%));
+    transform-origin: center 90%;
+    transition: transform 420ms var(--ease);
+  }
+
+  .clock-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 49.375%;
+    width: 1.3%;
+    height: 7%;
+    background: #ed5d4e;
+    border-radius: 1rem;
+    transform: translateX(-50%) rotate(155deg);
+    transform-origin: center bottom;
+    transition: transform 750ms cubic-bezier(.32, 0, .19, 1);
+  }
+
+  .project-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35em;
+    margin-block-start: 5.5cqw;
+    padding: .27em 1em .31em;
+    font-size: clamp(.71rem, 2.62cqw, 1.18rem);
+    font-weight: 680;
+    line-height: 1.3;
+    letter-spacing: -.024em;
+    white-space: nowrap;
+    border-radius: 100px;
+    border: 1px solid transparent;
+    transition: color 200ms, box-shadow 250ms, background-color 250ms;
+  }
+
+  .project-label svg {
+    flex: none;
+    width: .88em;
+    height: .88em;
+    transition: transform 280ms var(--ease);
+  }
+
+  .project-link:is(:hover, :focus-visible, :active) .ripple {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .project-link:is(:hover, :focus-visible) .project-art {
+    transform: translateY(-1.12cqw) scale(1.15);
+  }
+
+  [data-project="seven-seats"]:is(:hover, :focus-visible) img {
+    transform: rotate(-6deg);
+  }
+
+  [data-project="life-sim"]:is(:hover, :focus-visible) img {
+    animation: bounce 630ms ease-out;
+  }
+
+  .project-link:is(:hover, :focus-visible) .clock-hand {
+    transform: translateX(-50%) rotate(515deg);
+  }
+
+  .project-link:is(:hover, :focus-visible, :active) .project-label {
+    color: #214adb;
+    background: rgb(212 234 255 / 52%);
+    border-color: #a9d7ff;
+    box-shadow: 0 3px 5px #397ad035, inset 0 1px 3px white, inset 0 -2px 4px #98cdff8c;
+  }
+
+  .project-link:is(:hover, :focus-visible) .project-label svg {
+    transform: translate(.07em, -.07em);
+  }
+
+  .project-link:active .project-art {
+    transform: translateY(.2cqw) scale(.96);
+    transition: transform 90ms ease-in;
+  }
+
+  .project-link:focus-visible {
+    outline: 2px solid #315ddf;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(1px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: none; }
+    20% { transform: scale(1.06,.92); }
+    53% { transform: translateY(-1.25cqw) scale(.97,1.04); }
+    82% { transform: scale(1.02,.98); }
+  }
+
+  @media (max-width: 640px) {
+    .islands { margin-inline: 4%; }
+    .project-label {
+      font-size: clamp(.79rem, 2.83cqw, 1rem);
+      margin-block-start: 6cqw;
+      padding: .45em .48em;
+    }
+    .float { animation-duration: 5.5s; }
+  }
+
+  @media (max-width: 410px) {
+    .project-label { padding-inline: .33em; font-size: 3.5cqw; }
+    .project-label svg { width: .8em; height: .8em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene *, .water :global(canvas) {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+    .clock-hand { display: none; }
+  }
+</style>

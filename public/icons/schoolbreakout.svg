@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#141d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="brick" x1=".2" y1=".65" x2=".92" y2="1">
+      <stop stop-color="#ffa575"/><stop offset=".73" stop-color="#f07856"/><stop offset="1" stop-color="#d65244"/>
+    </linearGradient>
+    <linearGradient id="roof" x1=".1" y1=".32" x2=".88" y2=".75">
+      <stop stop-color="#91c6ff"/><stop offset=".45" stop-color="#557fc5"/><stop offset="1" stop-color="#375695"/>
+    </linearGradient>
+    <linearGradient id="pane" x1=".16" y1=".12" x2=".74" y2=".87">
+      <stop stop-color="#fff1cc"/><stop offset=".45" stop-color="#fffefc"/><stop offset="1" stop-color="#ffcea1"/>
+    </linearGradient>
+    <g id="window">
+      <rect width="22" height="23" rx="2.8" fill="url(#pane)"/>
+      <path d="M11 0v23M0 11h22" stroke-width="2.3"/>
+      <path d="M0 24h22" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <rect x="12" y="92" width="136" height="48" rx="4" fill="url(#brick)"/>
+  <path fill="url(#roof)" d="M15 87h130l8 10v6H7v-6Z"/>
+  <path d="M8 97h144" stroke="#273d73" stroke-width="2.5"/>
+  <path d="M17 91h18m89 0h5" stroke="#b8dfff" stroke-width="2.5"/>
+  <path d="M36 104h10v34H36Zm77 0h7v34h-7Z" fill="#8d3229" opacity=".3" stroke="none"/>
+  <use href="#window" x="18" y="109"/>
+  <use href="#window" x="120" y="109"/>
+  <path fill="url(#brick)" d="M47 74 80 48l33 26v65q0 3-3 3H50q-3 0-3-3Z"/>
+  <path stroke="none" fill="#ae342b" opacity=".4" d="M49 73 80 49l31 24v14L80 62 49 87Z"/>
+  <path d="M53 94h4m45 13h5m-50 18h-4m49 3h3" stroke="#d95c41" stroke-width="3.8"/>
+  <path fill="url(#roof)" d="M41 67 75 40q5-4 10 0l34 27c9 7 0 18-8 12L80 54 49 79c-8 6-17-6-8-12Z"/>
+  <path d="M43 71 78 43" stroke="#a1cdff" stroke-width="3"/>
+  <path d="M88 48 116 70" stroke="#729ad4" stroke-width="2"/>
+  <circle fill="#a1433b" stroke="none" cx="80" cy="84" r="17.5" opacity=".45"/>
+  <circle fill="#fffdf8" cx="80" cy="81" r="16.5"/>
+  <path d="M80 70v11h8" stroke-width="2.6"/>
+  <path fill="url(#pane)" d="M61 142v-30q0-3 3-3h32q3 0 3 3v30Z"/>
+  <path d="M80 111v29" stroke-width="2.6"/>
+  <path d="M74 126v1m12-1v1" stroke-width="4.7"/>
+</svg>

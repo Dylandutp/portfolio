@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#141d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="wall" x1="0" y1=".4" x2=".86" y2="1">
+      <stop stop-color="#fff5de"/><stop offset=".6" stop-color="#fffdfa"/><stop offset="1" stop-color="#ffe2b6"/>
+    </linearGradient>
+    <linearGradient id="tile" x2=".58" y2="1">
+      <stop stop-color="#ffc186"/><stop offset=".54" stop-color="#ff8157"/><stop offset="1" stop-color="#dc4e3e"/>
+    </linearGradient>
+    <linearGradient id="side" x1=".6" y1=".1" x2=".6" y2="1">
+      <stop stop-color="#bf9982"/><stop offset="1" stop-color="#ffddae"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".83">
+      <stop stop-color="#b4f0ff"/><stop offset=".7" stop-color="#60b6f7"/><stop offset="1" stop-color="#3688d6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#side)" d="M99 86l30-3v48l-18 10H98Z"/>
+  <path fill="url(#wall)" d="M30 88 71 55l40 32v54H34q-4 0-4-4Z"/>
+  <path stroke="none" fill="#d79975" opacity=".42" d="M32 96 70 64l40 33v11L70 74l-38 31Z"/>
+  <path stroke="none" fill="#995d51" opacity=".48" d="M113 94l15-6v14l-15 5Z"/>
+  <path fill="url(#tile)" d="M23 84 65 47q11-10 25-2l46 31c8 5 7 16-1 19l-16 4q-5 2-10-2L70 65 32 98C22 106 13 91 23 84Z"/>
+  <path stroke="none" fill="#ad3e34" opacity=".61" d="M118 97q7-4 5-14l14-1q5 8-4 12Z"/>
+  <path stroke="#702e32" stroke-width="2.1" d="M116 98q9-6 6-13"/>
+  <path d="M25 88 68 50q5-5 10-4" stroke="#ffd0ab" stroke-width="3.6"/>
+  <path fill="url(#wall)" d="M98 54V41q0-4 4-4h15q4 0 4 4v25q0 4-4 3Z"/>
+  <path stroke="none" fill="#d1a37c" opacity=".48" d="M114 39h4q1 0 1 2v26h-2l-4-3Z"/>
+  <path fill="url(#blue)" d="M52 141v-26a14 14 0 0 1 28 0v26Z"/>
+  <path d="M56 116q0-8 8-10" stroke="#e2fbfe" stroke-width="2.4"/>
+  <circle fill="#ffc740" cx="73" cy="125" r="4.5" stroke-width="2.4"/>
+  <rect x="88" y="105" width="15" height="17" rx="2.7" fill="url(#blue)" stroke-width="2.6"/>
+  <path d="M95 108v11" stroke="white" stroke-width="2"/>
+  <path d="M39 133h5m-7-5h2m82 2h-2" stroke="#efb183" stroke-width="3.6"/>
+</svg>

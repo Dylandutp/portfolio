@@ -1,0 +1,338 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Film from '../../components/Film.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { slug, name, teamVideo, personalVideo } = project;
+const base = import.meta.env.BASE_URL;
+const allProjects = `${base}#projects`;
+const imagePath = `images/${slug}/`;
+const personalDemo = `https://www.youtube.com/watch?v=${personalVideo}`;
+const twoDigits = (n: number) => n.toString().padStart(2, '0');
+const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(seconds % 60)}`;
+---
+
+<Layout title={`${name} · Dylan Du`} description={project.summary} active="projects">
+  <main id="main" class="wrap case" data-project={slug}>
+    <a href={allProjects} tabindex="0" class="all-projects"><span aria-hidden="true">←</span> All projects</a>
+
+    <div class="overview">
+      <div class="summary">
+        <div class="identity">
+          <img src={`${base}icons/${slug}.svg`} alt="" width="120" height="120"
+            style={`view-transition-name: icon-${slug}`} />
+          <h1>{name}</h1>
+        </div>
+        <ul class="facts" aria-label="Project details">
+          <li>Unity</li>
+          <li>C#</li>
+          <li>Meta Quest</li>
+          <li>Team of {project.teamSize}</li>
+        </ul>
+        <p>{project.summary}</p>
+        <div class="actions">
+          <a href={project.build} tabindex="0" class="button glass build-link" target="_blank" rel="noopener noreferrer">
+            Play on itch.io <span aria-hidden="true">↗</span>
+          </a>
+          <a href={project.repository} tabindex="0" class="button glass repo-link" target="_blank" rel="noopener noreferrer"
+            aria-describedby={project.privateRepo ? 'private-notice' : undefined}>
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {project.privateRepo && (
+          <small id="private-notice">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M5 7V5a3 3 0 0 1 6 0v2"/><rect x="3" y="7" width="10" height="8" rx="2"/>
+            </svg>
+            GitHub · Private Repository
+          </small>
+        )}
+      </div>
+      <Film project={name} id={teamVideo ?? personalVideo} label={teamVideo ? 'Team demo' : 'Personal demo'}
+        poster={`${base}${imagePath}cover.webp`} />
+    </div>
+
+    <section class="contributions" aria-labelledby="contributions">
+      <h2 id="contributions">My Contributions</h2>
+      <a class="personal-demo" tabindex="0" href={personalDemo} target="_blank" rel="noopener noreferrer">
+        Watch my demo <span aria-hidden="true">↗</span>
+      </a>
+      {project.contributions.map(({title, description, skill, alt, start}, i) => (
+        <article class="contribution">
+          <a class="feature-clip" tabindex="0" href={`${personalDemo}&t=${start}s`} target="_blank" rel="noopener noreferrer"
+            aria-label={`${title} · See in demo at ${duration(start)}`}>
+            <img src={`${base}${imagePath}${twoDigits(i + 1)}.webp`} width="960" height="540"
+              alt={alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <span class="timecode" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="currentColor" width="11" height="11">
+                <path d="M2 1Q2 0 3 0.5L11 5.25Q12 6 11 6.75L3 11.5Q2 12 2 11Z" />
+              </svg>
+              <span>See in demo</span> {duration(start)}
+            </span>
+          </a>
+          <div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <p class="skill">{skill}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+    <div class="tags">
+      <h2 id="tags">Steam tags</h2>
+      <ul aria-labelledby="tags">
+        {project.tags.map(tag => <li>{tag}</li>)}
+      </ul>
+    </div>
+    <nav class="project-nav" aria-label="Explore more work">
+      <a class="all-projects" tabindex="0" href={allProjects}><span aria-hidden="true">←</span> All projects</a>
+      <a class="next-project" tabindex="0" href={`${base}projects/${next.slug}/`}>
+        <img src={`${base}icons/${next.slug}.svg`} width="62" height="62" alt="" />
+        <span class="next-label">Next project</span>
+        <span class="next-name">{next.name} <span aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .case {
+    --tone: var(--accent);
+    padding-block: clamp(1.3rem, 2.4vw, 2.75rem) clamp(2.5rem, 5vw, 5rem);
+    font-size: clamp(1rem, 1.32vw, 1.19rem);
+    font-weight: 500;
+    line-height: 1.55;
+  }
+  .case[data-project="life-sim"] { --tone: #086b62; }
+  .case[data-project="schoolbreakout"] { --tone: #6343b3; }
+  .all-projects, .next-project, .personal-demo, .next-name {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    font-weight: 650;
+  }
+  .all-projects, .next-project, .personal-demo {
+    min-height: 44px;
+    color: var(--navy);
+    transition: color .2s ease;
+  }
+  .all-projects:hover, .next-project:hover, .personal-demo, .actions .button, .skill {
+    color: var(--tone);
+  }
+  .all-projects span, .next-name span {
+    font-size: 1.25em;
+    line-height: 1;
+    transition: transform .2s ease;
+  }
+  .all-projects:hover span { transform: translateX(-4px); }
+  .next-project:hover .next-name span { transform: translateX(4px); }
+  .overview {
+    margin-block: clamp(2rem, 3.8vw, 4rem) clamp(3.8rem, 6.6vw, 6.5rem);
+    display: grid;
+    align-items: center;
+    grid-template-columns: 43fr 53fr;
+    gap: 4%;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: clamp(.6rem, 1.25vw, 1.25rem);
+  }
+  .identity img { width: clamp(74px, 8.8vw, 130px); height: auto; }
+  h1, h2, h3 { font-weight: 750; line-height: 1.18; text-wrap: balance; }
+  h1 { font-size: clamp(2.1rem, 4vw, 3.65rem); letter-spacing: -.045em; }
+  [data-project="schoolbreakout"] h1 { font-size: clamp(1.75rem, 3.3vw, 3rem); }
+  .case ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: .45rem;
+  }
+  .case li { display: inline-flex; align-items: center; }
+  .case li + li::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-inline: .9em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .case .facts {
+    color: var(--muted);
+    font-size: .92em;
+    font-weight: 625;
+    margin-block: 1.1em .85em;
+  }
+  .summary > p, .contribution p { text-wrap: pretty; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(.75rem, 1.5vw, 1.4rem);
+    margin-top: 1.45em;
+  }
+  .actions .button {
+    padding: .55em clamp(1.1rem, 1.95vw, 1.85rem);
+    min-height: 44px;
+    gap: .4em;
+    font-size: .96em;
+    font-weight: 700;
+  }
+  #private-notice {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .79em;
+    color: var(--muted);
+  }
+  .contributions { text-align: center; }
+  .contributions h2 {
+    display: flex;
+    gap: .9em;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.52rem, 2.35vw, 2.15rem);
+    letter-spacing: -.035em;
+  }
+  .contributions h2::before, .contributions h2::after {
+    content: '';
+    width: min(8vw, 4.4rem);
+    height: 1px;
+    background: color-mix(in srgb, var(--tone) 36%, transparent);
+  }
+  .personal-demo { margin-top: .3em; font-size: .9em; }
+  .personal-demo:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .contribution {
+    display: grid;
+    text-align: left;
+    align-items: center;
+    grid-template-columns: 56fr 40fr;
+    gap: 4%;
+    padding-block: clamp(1.7rem, 3vw, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .feature-clip {
+    display: block;
+    border-radius: clamp(14px, 1.2vw, 20px);
+    position: relative;
+    overflow: hidden;
+    background: #dce9fb;
+  }
+  .feature-clip img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform .45s ease;
+  }
+  .feature-clip:is(:hover, :focus-visible) img { transform: scale(1.025); }
+  .timecode {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: .4em;
+    right: .8rem;
+    bottom: .8rem;
+    color: white;
+    background: rgb(7 13 37 / 72%);
+    backdrop-filter: blur(6px);
+    font-size: .78rem;
+    padding: .35em .8em;
+    border-radius: 2em;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .timecode span { display: none; }
+  .feature-clip:is(:hover, :focus-visible) .timecode span { display: inline; }
+  h3 {
+    font-size: clamp(1.46rem, 2.25vw, 2rem);
+    letter-spacing: -.035em;
+    margin-bottom: .5em;
+  }
+  .skill { margin-top: .95em; font-weight: 650; font-size: .94em; }
+  .tags {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .75rem 1.6rem;
+    padding-block: 1.7rem;
+    border-bottom: 1px solid var(--line);
+    font-size: .88em;
+    color: var(--muted);
+  }
+  .tags h2 { font-size: 1em; color: var(--ink); }
+  .tags ul { column-gap: 1.5em; }
+  .tags li + li::before { display: none; }
+  .project-nav {
+    margin-top: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .next-project { gap: 1em; }
+  .next-project img { width: 3.5em; height: 3.5em; }
+  .next-label::after { content: '/'; margin-left: 1em; }
+  @media (max-width: 920px) {
+    .overview {
+      grid-template-columns: 1fr;
+      gap: 2.3rem;
+      margin-top: 1.5rem;
+    }
+    .summary > p { max-width: 57ch; }
+    .identity img { width: clamp(76px, 15vw, 100px); }
+    h1, [data-project="schoolbreakout"] h1 { font-size: clamp(2rem, 6.6vw, 3rem); }
+    .contribution { grid-template-columns: 1fr 1fr; }
+    .case .facts { margin-top: .8rem; }
+  }
+  @media (max-width: 740px) {
+    .case { padding-top: .8rem; }
+    .contribution { grid-template-columns: 1fr; gap: 1.4rem; padding-block: 2rem; }
+    .overview { gap: 1.8rem; margin-top: 1rem; }
+    .next-project {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 0 .8rem;
+    }
+    .next-label { font-size: .85em; color: var(--muted); font-weight: 525; }
+    .next-label::after { content: none; }
+    .next-project img { grid-row: span 2; width: 3rem; height: 3rem; }
+    .tags ul { column-gap: 1em; }
+  }
+  @media (max-width: 500px) {
+    .identity img { width: 19vw; }
+    h1 { font-size: 8.2vw; }
+    [data-project="schoolbreakout"] h1 { font-size: 7.15vw; }
+    .case .facts { font-size: .85rem; }
+    .case li + li::before { margin-inline: .66em; }
+    .project-nav { gap: .8rem; font-size: .92rem; }
+    .next-project { gap: 0 .5rem; }
+    .next-project img { width: 2.5rem; height: 2.5rem; }
+    .actions .button { padding-inline: 1rem; }
+  }
+  @media (max-width: 375px) {
+    .next-project img { display: none; }
+    .next-project { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feature-clip:is(:hover, :focus-visible) img,
+    .all-projects:hover span, .next-project:hover .next-name span { transform: none; }
+  }
+</style>

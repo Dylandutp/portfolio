@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 120" fill="none">
+  <defs>
+    <linearGradient id="body" x1=".05" y1="0" x2=".86" y2="1">
+      <stop stop-color="#60cfff"/><stop offset=".14" stop-color="#f4faff"/>
+      <stop offset=".4" stop-color="#8cd7ff"/><stop offset=".48" stop-color="#ebfbff"/>
+      <stop offset=".9" stop-color="#89d7ff"/><stop offset="1" stop-color="#cfd9ff"/>
+    </linearGradient>
+    <linearGradient id="surface" x1=".1" y1="0" x2=".1" y2="1">
+      <stop stop-color="#a3dcff"/><stop offset=".15" stop-color="#f0f6ff"/>
+      <stop offset=".4" stop-color="#b9eaff"/><stop offset=".62" stop-color="#abedff"/>
+      <stop offset=".89" stop-color="#e9f9ff"/><stop offset="1" stop-color="#b6dfff"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1=".2" x2="1" y2=".2">
+      <stop stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset=".6" stop-color="#a5f2ff"/><stop offset=".89" stop-color="#fff"/>
+    </linearGradient>
+    <path id="water" d="M6 55C6 36 97 20 182 32Q236 41 289 32Q350 22 411 32Q464 41 518 32C603 20 694 36 694 55S603 90 518 78Q464 69 411 78Q350 88 289 78Q236 69 182 78C97 90 6 74 6 55Z"/>
+  </defs>
+  <path d="M6 55v11C6 85 97 101 182 89Q236 80 289 89Q350 99 411 89Q464 80 518 89C603 101 694 85 694 66V55Z" fill="url(#body)" stroke="#8acfff" stroke-width="1.8"/>
+  <use href="#water" fill="url(#surface)" stroke="#96d9ff" stroke-width="2"/>
+  <use href="#water" fill="url(#shine)" opacity=".45"/>
+  <path stroke="#fff" stroke-width="1.8" d="M7 54C6 75 97 90 182 78Q236 69 289 78Q350 88 411 78Q464 69 518 78C603 90 694 75 693 54"/>
+  <use href="#water" transform="translate(16 6) scale(.955 .89)" stroke="#fff" stroke-width="1.2" opacity=".57"/>
+  <path d="M25 49C48 37 95 32 151 34M312 36Q341 30 378 34M580 34Q649 34 672 49M84 75Q127 82 172 75M482 73Q503 72 525 76" stroke="white" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+</svg>
