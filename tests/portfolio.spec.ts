@@ -8,7 +8,7 @@ const projects = [
 const home = '/portfolio/';
 const projectPath = (slug: string) => home + 'projects/' + slug + '/';
 const pages = [
-  { url: home, heading: 'Hi, I’m Dylan Du.' },
+  { url: home, heading: 'Dylan Du' },
   ...projects.map(({ slug, name }) => ({ url: projectPath(slug), heading: name })),
 ];
 
