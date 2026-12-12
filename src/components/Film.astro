@@ -1,34 +1,28 @@
 ---
 interface Props {
   id: string;
-  label: string;
   project: string;
   poster: string;
 }
 
-const { id, label, project, poster } = Astro.props;
+const { id, project, poster } = Astro.props;
 ---
 
-<figure class="film">
-  <project-film>
-    <button type="button" aria-label={`Play ${project} ${label.toLowerCase()}`}
-      data-title={`${project} · ${label}`} data-video={id}>
-      <img src={poster} alt="" width="960" height="540" fetchpriority="high" />
-      <span aria-hidden="true">
-        <svg width="28" height="30" viewBox="0 0 28 30">
-          <path d="M4 4Q4 1 7 2.6L25 13.3Q28 15 25 16.7L7 27.4Q4 29 4 26Z" fill="currentColor" />
-        </svg>
-      </span>
-    </button>
-  </project-film>
-  <figcaption>
-    <a class="demo-link" tabindex="0" href={`https://www.youtube.com/watch?v=${id}`}
-      target="_blank" rel="noopener noreferrer"
-      aria-label={`Watch ${project} ${label.toLowerCase()} on YouTube`}>
-      {label} <span aria-hidden="true">↗</span>
+<project-film>
+  <button type="button" aria-label={`Play ${project} video`} data-title={`${project} video`} data-video={id}>
+    <img src={poster} alt="" width="960" height="540" fetchpriority="high" />
+    <span aria-hidden="true">
+      <svg width="28" height="30" viewBox="0 0 28 30">
+        <path d="M4 4Q4 1 7 2.6L25 13.3Q28 15 25 16.7L7 27.4Q4 29 4 26Z" fill="currentColor" />
+      </svg>
+    </span>
+  </button>
+  <noscript>
+    <a href={`https://www.youtube.com/watch?v=${id}`} aria-label={`Watch ${project} on YouTube`}>
+      <img src={poster} alt="" width="960" height="540" />
     </a>
-  </figcaption>
-</figure>
+  </noscript>
+</project-film>
 
 <script>
   // Custom elements reconnect on page changes, including Astro client navigation.
@@ -39,7 +33,7 @@ const { id, label, project, poster } = Astro.props;
       button.onclick = () => {
         const player = document.createElement('iframe');
         player.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1&playsinline=1`;
-        player.title = button.dataset.title ?? 'Project demo';
+        player.title = button.dataset.title ?? 'Project video';
         player.referrerPolicy = 'strict-origin-when-cross-origin';
         player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         player.allowFullscreen = true;
@@ -52,13 +46,9 @@ const { id, label, project, poster } = Astro.props;
 </script>
 
 <style>
-  .film {
-    margin: 0;
-    min-width: 0;
-    text-align: center;
-  }
   project-film {
     display: block;
+    min-width: 0;
     aspect-ratio: 16 / 9;
     border-radius: clamp(14px, 1.2vw, 20px);
     overflow: hidden;
@@ -109,20 +99,8 @@ const { id, label, project, poster } = Astro.props;
     filter: drop-shadow(0 1px 3px #1022384d);
   }
   button:is(:hover, :focus-visible) span { transform: scale(1.08); }
-  figcaption {
-    margin-top: .55rem;
-    font-size: .95rem;
-    font-weight: 550;
-  }
-  .demo-link {
-    color: var(--ink);
-    text-decoration: none;
-    padding: .5rem;
-  }
-  .demo-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (scripting: none) {
+    button { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     button span { transition: none; }

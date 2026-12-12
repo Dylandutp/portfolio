@@ -229,8 +229,12 @@ test('Demo buttons defer the matching privacy-enhanced embed until clicked', asy
   for (const project of projects) {
     await page.goto(projectPath(project.slug));
     const film = page.locator('project-film');
+    await expect(page.locator('main')).not.toContainText(/demo/i);
+    await expect(page.locator('.overview figcaption')).toHaveCount(0);
+    await expect(film.getByRole('button')).toHaveAccessibleName(`Play ${project.name} video`);
     await expect(film.locator('iframe')).toHaveCount(0);
     await film.getByRole('button').click();
+    await expect(film.locator('iframe')).toHaveAttribute('title', `${project.name} video`);
     await expect(film.locator('iframe')).toHaveAttribute('src',
       'https://www.youtube-nocookie.com/embed/' + project.demo + '?autoplay=1&playsinline=1');
   }
