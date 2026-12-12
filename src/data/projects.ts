@@ -106,7 +106,7 @@ export const projects: Project[] = [
     slug: 'schoolbreakout',
     name: 'SchoolBreakout',
     summary: 'We built a VR escape room across a school. Players piece together clues from the computer lab, classroom and baseball field to find their way out.',
-    build: 'https://dylandutp.itch.io/schoolbreakout',
+    build: 'https://jynly.itch.io/mp1-escape-room',
     repository: 'https://github.com/seojiwon04/MP1b',
     personalVideo: 'NogqL30EiNw',
     tags: ['Escape Room', 'Puzzle', 'Logic', 'Mystery', 'Exploration', 'VR'],
