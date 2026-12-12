@@ -10,7 +10,6 @@ interface Contribution {
 export interface Project {
   slug: string;
   name: string;
-  teamSize: number;
   summary: string;
   build: string;
   repository: string;
@@ -25,7 +24,6 @@ export const projects: Project[] = [
   {
     slug: 'seven-seats',
     name: 'Seven Seats',
-    teamSize: 6,
     summary: 'Our team built a floating seafood restaurant. Players sail and fish by day, then cook and serve their catch at night.',
     build: 'https://ryqshaw.itch.io/seven-seats',
     repository: 'https://github.com/Happy-Duck/CS417_OpenProject',
@@ -66,7 +64,6 @@ export const projects: Project[] = [
   {
     slug: 'life-sim',
     name: 'Life Sim',
-    teamSize: 5,
     summary: 'Our team connected five rooms in a VR home. Players earn money in the office, grow ingredients in the garden and cook meals to keep their energy up.',
     build: 'https://fanged-shadow.itch.io/life-sim',
     repository: 'https://github.com/fangedShadow/CS417-MP2',
@@ -108,7 +105,6 @@ export const projects: Project[] = [
   {
     slug: 'schoolbreakout',
     name: 'SchoolBreakout',
-    teamSize: 2,
     summary: 'We built a VR escape room across a school. Players piece together clues from the computer lab, classroom and baseball field to find their way out.',
     build: 'https://dylandutp.itch.io/schoolbreakout',
     repository: 'https://github.com/seojiwon04/MP1b',

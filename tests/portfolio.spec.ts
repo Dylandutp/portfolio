@@ -179,11 +179,11 @@ test('A05 · text and controls fit all five widths without collisions', async ({
         const bio = document.querySelector('.bio')?.getBoundingClientRect();
         if (bio && viewport <= 390 && bio.width < viewport * 0.8) problems.push('Empty mobile column');
         if (bio && viewport >= 1280 && bio.width > viewport * 0.55) problems.push('Desktop photo space lost');
-        for (const el of document.querySelectorAll('a, button, h1, h2, h3, .project-label, .contribution img')) {
+        for (const el of document.querySelectorAll('a, button, h1, h2, h3, .project-label, .contribution img, .tags li')) {
           const rect = el.getBoundingClientRect();
           if (rect.left < -1 || rect.right > viewport + 1) problems.push('Outside viewport: ' + el.textContent);
         }
-        for (const selector of ['.masthead a', '.project-label', '.actions a', '.project-nav a', '.identity > *']) {
+        for (const selector of ['.masthead a', '.project-label', '.actions a', '.project-nav a', '.identity > *', '.tags li']) {
           const boxes = Array.from(document.querySelectorAll(selector), el => el.getBoundingClientRect());
           for (const [i, a] of boxes.entries()) {
             for (const b of boxes.slice(i + 1)) {
@@ -246,7 +246,10 @@ test('A06 A09 · individual work has pictures, skills, time links and distinct p
     const clips = page.locator('.contribution');
     expect(await clips.count()).toBeGreaterThanOrEqual(4);
     expect(await clips.count()).toBeLessThanOrEqual(6);
-    expect(await page.locator('.tags li').count()).toBeGreaterThanOrEqual(5);
+    await expect(page.getByRole('list', { name: 'Steam tags' })).toHaveCount(1);
+    await expect(page.locator('.tags')).toHaveCount(1);
+    await expect(page.locator('.summary > .identity + .tags > li')).toHaveCount(6);
+    await expect(page.locator('.summary')).not.toContainText(/Unity|C#|Meta Quest|Team of \d/);
     const personal = await page.locator('.personal-demo').getAttribute('href');
     for (const row of await clips.all()) {
       await expect(row.locator('img')).toHaveAttribute('alt', /.+/);
@@ -256,4 +259,64 @@ test('A06 A09 · individual work has pictures, skills, time links and distinct p
       expect((await row.locator('a').getAttribute('href'))?.split('&')[0]).toBe(personal);
     }
   }
+});
+
+test('A12 · full-width header frosts only when scrolled on every page', async ({ page }) => {
+  const header = page.locator('.masthead');
+  for (const { url } of pages) {
+    await page.goto(url);
+    await expect(header).not.toHaveAttribute('data-scrolled');
+    await page.evaluate(() => window.scrollTo({ top: 190, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-scrolled');
+    await expect(header).toHaveCSS('backdrop-filter', /blur\(23px\)/);
+    await expect(header).toHaveCSS('opacity', '1', { pseudo: 'before' });
+    const bounds = await header.evaluate(el => {
+      const { x, y, width } = el.getBoundingClientRect();
+      return [x, y, width - document.documentElement.clientWidth];
+    });
+    expect(bounds).toEqual([0, 0, 0]);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(header).toHaveCSS('opacity', '0', { pseudo: 'before' });
+  }
+});
+
+test('A13 · Home scrolls up through intermediate positions without replacing the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 560 });
+  await page.goto(home);
+  const menu = page.locator('.masthead nav');
+  await menu.getByText('Projects').click();
+  await expect.poll(() => page.evaluate(() =>
+    document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(3);
+  await page.evaluate(() => {
+    const bio = document.querySelector<HTMLElement>('.bio')!;
+    const start = window.scrollY;
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 0 && window.scrollY < start) bio.dataset.scrolling = 'up';
+    }, { passive: true });
+  });
+  await menu.getByText('Home').click();
+  await expect(page).toHaveURL(home);
+  await expect(page.locator('.bio')).toHaveAttribute('data-scrolling', 'up');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(menu).toHaveAttribute('data-active', 'home');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await page.locator('.brand').click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('A13 · a project returns to the top of Home using the vertical transition', async ({ page }) => {
+  await page.goto(projectPath('life-sim'));
+  await page.evaluate(() => {
+    window.scrollTo(0, 400);
+    document.addEventListener('astro:before-swap', (event) => {
+      event.newDocument.body.dataset.testDirection = event.direction;
+    }, { once: true });
+  });
+  await page.locator('.masthead nav').getByText('Home').click();
+  await expect(page).toHaveURL(home);
+  await expect(page.locator('body')).toHaveAttribute('data-test-direction', 'home');
+  await expect(page.locator('h1')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

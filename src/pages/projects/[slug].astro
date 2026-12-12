@@ -36,11 +36,8 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
             style={`view-transition-name: icon-${slug}`} />
           <h1>{name}</h1>
         </div>
-        <ul class="facts" aria-label="Project details">
-          <li>Unity</li>
-          <li>C#</li>
-          <li>Meta Quest</li>
-          <li>Team of {project.teamSize}</li>
+        <ul class="tags" aria-label="Steam tags">
+          {project.tags.map(tag => <li>{tag}</li>)}
         </ul>
         <p>{project.summary}</p>
         <div class="actions">
@@ -91,12 +88,6 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
         </article>
       ))}
     </section>
-    <div class="tags">
-      <h2 id="tags">Steam tags</h2>
-      <ul aria-labelledby="tags">
-        {project.tags.map(tag => <li>{tag}</li>)}
-      </ul>
-    </div>
     <nav class="project-nav" aria-label="Explore more work">
       <a class="all-projects" tabindex="0" href={allProjects}><span aria-hidden="true">←</span> All projects</a>
       <a class="next-project" tabindex="0" href={`${base}projects/${next.slug}/`}>
@@ -155,29 +146,23 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
   h1, h2, h3 { font-weight: 750; line-height: 1.18; text-wrap: balance; }
   h1 { font-size: clamp(2.1rem, 4vw, 3.65rem); letter-spacing: -.045em; }
   [data-project="schoolbreakout"] h1 { font-size: clamp(1.75rem, 3.3vw, 3rem); }
-  .case ul {
-    padding: 0;
-    margin: 0;
-    list-style: none;
+  .tags {
     display: flex;
     flex-wrap: wrap;
-    row-gap: .45rem;
+    gap: .4rem;
+    margin: 1em 0 .9em;
+    padding: 0;
+    list-style: none;
   }
-  .case li { display: inline-flex; align-items: center; }
-  .case li + li::before {
-    content: '';
-    display: inline-block;
-    width: 3px;
-    height: 3px;
-    margin-inline: .9em;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .case .facts {
-    color: var(--muted);
-    font-size: .92em;
-    font-weight: 625;
-    margin-block: 1.1em .85em;
+  .tags li {
+    padding: .32em .7em;
+    border: 1px solid color-mix(in srgb, var(--tone) 16%, transparent);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--tone) 5%, #ffffff96);
+    color: color-mix(in srgb, var(--tone) 38%, var(--ink));
+    font-size: clamp(.8125rem, 1.04vw, .92rem);
+    line-height: 1.35;
+    font-weight: 650;
   }
   .summary > p, .contribution p { text-wrap: pretty; }
   .actions {
@@ -267,19 +252,6 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
     margin-bottom: .5em;
   }
   .skill { margin-top: .95em; font-weight: 650; font-size: .94em; }
-  .tags {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: .75rem 1.6rem;
-    padding-block: 1.7rem;
-    border-bottom: 1px solid var(--line);
-    font-size: .88em;
-    color: var(--muted);
-  }
-  .tags h2 { font-size: 1em; color: var(--ink); }
-  .tags ul { column-gap: 1.5em; }
-  .tags li + li::before { display: none; }
   .project-nav {
     margin-top: 2.5rem;
     display: flex;
@@ -300,7 +272,7 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
     .identity img { width: clamp(76px, 15vw, 100px); }
     h1, [data-project="schoolbreakout"] h1 { font-size: clamp(2rem, 6.6vw, 3rem); }
     .contribution { grid-template-columns: 1fr 1fr; }
-    .case .facts { margin-top: .8rem; }
+    .tags { margin-top: .8rem; }
   }
   @media (max-width: 740px) {
     .case { padding-top: .8rem; }
@@ -314,14 +286,12 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(s
     .next-label { font-size: .85em; color: var(--muted); font-weight: 525; }
     .next-label::after { content: none; }
     .next-project img { grid-row: span 2; width: 3rem; height: 3rem; }
-    .tags ul { column-gap: 1em; }
   }
   @media (max-width: 500px) {
     .identity img { width: 19vw; }
     h1 { font-size: 8.2vw; }
     [data-project="schoolbreakout"] h1 { font-size: 7.15vw; }
-    .case .facts { font-size: .85rem; }
-    .case li + li::before { margin-inline: .66em; }
+    .tags li { padding-inline: .55em; }
     .project-nav { gap: .8rem; font-size: .92rem; }
     .next-project { gap: 0 .5rem; }
     .next-project img { width: 2.5rem; height: 2.5rem; }

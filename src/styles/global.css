@@ -15,7 +15,31 @@
 * { box-sizing: border-box; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(#projects) { scroll-behavior: smooth; }
+  /* A Home request moves both pages together. Project-to-project links keep their icon transition. */
+  html[data-astro-transition="home"] main img { view-transition-name: none !important; }
+  html[data-astro-transition="home"]::view-transition-group(masthead) {
+    z-index: 1;
+    animation: glass-during-return .48s both;
+    background: rgb(242 246 255 / 72%);
+    backdrop-filter: blur(23px) saturate(148%);
+  }
+  html[data-astro-transition="home"]::view-transition-old(root) {
+    animation: leave-project .48s cubic-bezier(.32, 0, .18, 1) both;
+  }
+  html[data-astro-transition="home"]::view-transition-new(root) {
+    animation: enter-home .48s cubic-bezier(.32, 0, .18, 1) both;
+  }
+  html[data-astro-transition="home"][data-astro-transition-fallback="new"] main {
+    animation: enter-home .4s ease-out both;
+  }
 }
+@keyframes leave-project { to { transform: translateY(100vh); } }
+@keyframes enter-home { from { transform: translateY(-100vh); } }
+@keyframes glass-during-return {
+  85% { background: rgb(242 246 255 / 72%); backdrop-filter: blur(23px) saturate(148%); }
+  to { background: transparent; backdrop-filter: none; }
+}
+main :is(a, button) { scroll-margin-top: 8rem; }
 body, h1, h2, h3, figure, p { margin: 0; }
 body { min-height: 100svh; isolation: isolate; }
 body::before {

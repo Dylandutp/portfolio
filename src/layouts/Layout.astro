@@ -26,30 +26,55 @@ const home = import.meta.env.BASE_URL;
     <ClientRouter />
   </head>
   <body id="home">
-    <header class="wrap masthead" transition:name="masthead">
-      <a class="brand" href={home} tabindex="0" aria-label="Dylan Du home">
-        <img src={home + 'dd.svg'} width="58" height="44" alt="" />
-      </a>
-      <nav class="glass" aria-label="Main" data-active={active}>
-        <a href={home} tabindex="0" aria-current={active === 'home' ? 'page' : undefined}>Home</a>
-        <a href={home + '#projects'} tabindex="0" aria-current={active === 'projects' ? 'location' : undefined}>Projects</a>
-      </nav>
+    <header class="masthead" transition:name="masthead">
+      <div class="wrap">
+        <a class="brand" href={home} data-home tabindex="0" aria-label="Dylan Du home">
+          <img src={home + 'dd.svg'} width="58" height="44" alt="" />
+        </a>
+        <nav class="glass" aria-label="Main" data-active={active}>
+          <a href={home} data-home tabindex="0" aria-current={active === 'home' ? 'page' : undefined}>Home</a>
+          <a href={home + '#projects'} tabindex="0" aria-current={active === 'projects' ? 'location' : undefined}>Projects</a>
+        </nav>
+      </div>
     </header>
     <slot />
     <script>
       function syncNav() {
+        const header = document.querySelector<HTMLElement>('.masthead');
+        if (!header) return;
+        header.toggleAttribute('data-scrolled', window.scrollY > 2);
         const projects = document.getElementById('projects');
-        const nav = document.querySelector<HTMLElement>('.masthead nav');
+        const nav = header.querySelector('nav');
         if (!projects || !nav) return;
         const [homeLink, projectsLink] = nav.querySelectorAll('a');
         const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
         const current = (window.scrollY > 10 && (bottom || projects.getBoundingClientRect().top < innerHeight * .48))
           || (bottom && location.hash === '#projects');
-        nav.dataset.active = current ? 'projects' : 'home';
+        const section = current ? 'projects' : 'home';
+        if (nav.dataset.active === section) return;
+        nav.dataset.active = section;
         (current ? homeLink : projectsLink).removeAttribute('aria-current');
         (current ? projectsLink : homeLink).setAttribute('aria-current', 'location');
       }
+      // Handle Home before the client router can replace the current document.
+      document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[data-home]');
+        if (!link || !document.getElementById('projects')) return;
+        event.preventDefault();
+        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        // Let the page's scroll-behavior respect the reduced-motion preference.
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        syncNav();
+      }, true);
+
+      // A project is a separate document. Slide back to the intro under the fixed header.
+      document.addEventListener('astro:before-preparation', (event) => {
+        if (event.sourceElement?.matches('a[data-home]')) event.direction = 'home';
+      });
       document.addEventListener('astro:page-load', syncNav);
+      window.addEventListener('pageshow', syncNav);
       window.addEventListener('scroll', syncNav, { passive: true });
       window.addEventListener('resize', syncNav);
       window.addEventListener('hashchange', syncNav);
@@ -59,16 +84,36 @@ const home = import.meta.env.BASE_URL;
 
 <style>
   .masthead {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    transition: backdrop-filter .22s ease;
+  }
+  .masthead[data-scrolled] {
+    -webkit-backdrop-filter: blur(23px) saturate(148%);
+    backdrop-filter: blur(23px) saturate(148%);
+  }
+  .masthead::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(106deg, rgb(251 251 255 / 73%), rgb(243 248 255 / 64%) 70%, rgb(234 243 255 / 68%));
+    box-shadow: inset 0 -1px 0 #fffffff2, 0 1px 0 #86a8d32b, 0 5px 22px #2b478811;
+    opacity: 0;
+    transition: opacity .22s ease;
+  }
+  .masthead[data-scrolled]::before { opacity: 1; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .masthead::before { background: #f3f6fffa; }
+  }
+  .masthead .wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding-block: clamp(18px, 2vw, 32px);
-    position: sticky;
-    z-index: 10;
-    top: 0;
-    pointer-events: none;
   }
-  .brand, nav { pointer-events: auto; border-radius: 999px; }
+  .brand, nav { border-radius: 999px; }
   .brand { width: clamp(44px, 4.6vw, 60px); }
   .brand img { height: auto; filter: drop-shadow(0 1px 3px #fffffff5); }
   nav {
